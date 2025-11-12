@@ -131,8 +131,34 @@ fn demo_networking_concepts() {
     println!("  원본: {} bytes", message.len());
     println!("  프레임: {} bytes (4 byte 길이 접두사 포함)", framed.len());
 
-    println!("\n💡 팁: TCP 서버/클라이언트는 실제 네트워크 연결이 필요합니다.");
-    println!("   예제 코드는 src/networking/tcp.rs를 참고하세요.");
+    // WebSocket 프레임 생성
+    println!("\n✓ WebSocket 프레임 생성:");
+    let ws_frame = WebSocketFrame::text("Hello, WebSocket!".to_string(), false);
+    let frame_bytes = ws_frame.to_bytes();
+    println!("  텍스트 메시지: \"Hello, WebSocket!\"");
+    println!("  프레임 크기: {} bytes", frame_bytes.len());
+    println!("  FIN: {}, OpCode: {:?}, Masked: {}", ws_frame.fin, ws_frame.opcode, ws_frame.mask);
+
+    // WebSocket 핸드셰이크 키 생성 테스트
+    println!("\n✓ WebSocket 핸드셰이크:");
+    println!("  클라이언트가 Sec-WebSocket-Key를 생성하고");
+    println!("  서버가 Sec-WebSocket-Accept로 응답합니다.");
+    println!("  SHA-1 + Base64 인코딩을 사용합니다.");
+
+    println!("\n💡 팁: TCP/WebSocket 서버/클라이언트는 실제 네트워크 연결이 필요합니다.");
+    println!("   예제 코드는 src/networking/ 디렉토리를 참고하세요.");
+    println!("\n📝 WebSocket 서버 실행 예제:");
+    println!("   // 서버");
+    println!("   let server = WebSocketServer::bind(\"127.0.0.1:8080\")?;");
+    println!("   server.run(|mut conn| {{");
+    println!("       let msg = conn.receive_text()?;");
+    println!("       conn.send_text(&msg)?;");
+    println!("       Ok(())");
+    println!("   }})?;");
+    println!("\n   // 클라이언트");
+    println!("   let mut client = WebSocketConnection::connect(\"127.0.0.1:8080\")?;");
+    println!("   client.send_text(\"Hello!\")?;");
+    println!("   let response = client.receive_text()?;");
 
     println!();
 }

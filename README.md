@@ -26,7 +26,8 @@ src/
 │   └── graph.rs         # 그래프 알고리즘
 └── networking/          # 네트워킹 구현
     ├── tcp.rs           # TCP 서버/클라이언트
-    └── http.rs          # HTTP 파서
+    ├── http.rs          # HTTP 파서
+    └── websocket.rs     # WebSocket 프로토콜
 ```
 
 ## 🔧 구현된 기능
@@ -186,6 +187,40 @@ let bytes = response.to_bytes();
 ```
 
 지원 메서드: GET, POST, PUT, DELETE, HEAD, OPTIONS, PATCH
+
+#### WebSocket 프로토콜 (RFC 6455)
+
+**WebSocketFrame** - 프레임 생성 및 파싱
+```rust
+let frame = WebSocketFrame::text("Hello, WebSocket!".to_string(), false);
+let bytes = frame.to_bytes();
+```
+
+**WebSocketServer** - WebSocket 서버
+```rust
+let server = WebSocketServer::bind("127.0.0.1:8080")?;
+server.run(|mut conn| {
+    let msg = conn.receive_text()?;
+    println!("받은 메시지: {}", msg);
+    conn.send_text(&format!("Echo: {}", msg))?;
+    Ok(())
+})?;
+```
+
+**WebSocketConnection** - WebSocket 클라이언트
+```rust
+let mut client = WebSocketConnection::connect("127.0.0.1:8080")?;
+client.send_text("Hello Server!")?;
+let response = client.receive_text()?;
+```
+
+**구현 사항:**
+- HTTP Upgrade 핸드셰이크 (Sec-WebSocket-Key/Accept)
+- 프레임 파싱 및 생성 (Opcode, Masking, FIN bit)
+- SHA-1 해시 알고리즘 (처음부터 구현)
+- Base64 인코딩/디코딩
+- Text/Binary/Ping/Pong/Close 프레임 지원
+- 클라이언트 마스킹 지원
 
 ## 🚀 실행 방법
 
